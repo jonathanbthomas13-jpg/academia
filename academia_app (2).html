@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Academia — Diário de Treino</title>
+<style>
+:root{--bg:#0b1220;--panel:#141f30;--panel2:#1b2a40;--line:#2b3b52;--txt:#f3f6fb;--muted:#a8b6c9;--accent:#83d6ad;--blue:#9cc8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:30px}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#17283b,#101827);border-bottom:1px solid var(--line)}
+h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:760px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;margin:4px 0 16px}.tab{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:12px 8px;border-radius:12px;font-weight:700;font-size:15px}.tab.active{background:var(--accent);color:#102319;border-color:var(--accent)}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:14px;color:var(--muted);font-size:13px}
+h2{font-size:20px;margin:8px 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.exercise{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;margin:10px 0}
+.art{height:76px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-size:33px}
+.name{font-weight:700;line-height:1.25}.sets{color:var(--muted);font-size:13px;margin:4px 0 8px}
+.weightrow{display:flex;align-items:center;gap:8px}.weightrow input{width:120px;max-width:55%;background:#0d1726;color:var(--txt);border:1px solid #40536d;border-radius:9px;padding:9px;font-size:16px}.weightrow span{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:700;background:var(--accent);color:#102319}.btn.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.history{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:18px}.history h3{margin:0 0 8px}.history-item{padding:9px 0;border-top:1px solid var(--line);font-size:13px}.muted{color:var(--muted)}.hidden{display:none}.foot{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px}
+@media(min-width:600px){.exercise{grid-template-columns:90px 1fr}.art{height:86px;font-size:38px}}
+</style></head>
+<body>
+<header><h1>💪 Academia</h1><p>Diário de treino · fichas A, B e C · histórico de cargas</p></header>
+<main>
+<div class="summary">Digite um peso por exercício. Ao salvar uma nova carga, o registro anterior permanece no histórico deste aparelho.</div>
+<div class="tabs"><button class="tab active" data-tab="A">Ficha A</button><button class="tab" data-tab="B">Ficha B</button><button class="tab" data-tab="C">Ficha C</button></div>
+<section id="sheet"></section>
+<div class="actions"><button class="btn" id="save">Salvar pesos desta ficha</button><button class="btn secondary" id="export">Exportar histórico</button><button class="btn secondary" id="importBtn">Importar backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+<section class="history"><h3>📈 Histórico recente</h3><div id="history" class="muted">Nenhum peso salvo ainda.</div></section>
+<p class="foot">Os dados ficam armazenados localmente no navegador deste aparelho. Exporte um backup regularmente para não perder o histórico se limpar os dados do navegador ou trocar de celular. Esta versão é um arquivo web local; para instalá-la como aplicativo com ícone próprio, será necessário publicá-la em um endereço HTTPS.</p>
+</main>
+<script>
+const sheets={
+A:{title:"Costas e bíceps",goal:"Postura, costas e desenvolvimento dos braços",items:[
+["Puxador frente — pegada aberta","3 × 10–12","🏋️"],["Remada com apoio no peito","3 × 10–12","🚣"],["Remada unilateral na máquina — pegada pronada","3 × 10–12 por lado","🚣"],["Face Pull com corda","3 × 12–15","🪢"],["Rosca Scott","3 × 10–12","💪"],["Rosca direta na polia baixa","3 × 10–12","💪"],["Rosca inversa na polia","2 × 12–15","💪"]]},
+B:{title:"Peito, ombros e tríceps",goal:"Peitoral, largura dos ombros e tríceps",items:[
+["Supino inclinado com halteres","3 × 8–12","🏋️"],["Supino reto com barra","3 × 8–10","🏋️"],["Crucifixo na máquina","3 × 10–12","🪽"],["Desenvolvimento com halteres","3 × 8–12","🏋️"],["Elevação lateral com halteres","3 × 12–15","💪"],["Crucifixo inverso na máquina","3 × 12–15","🪽"],["Tríceps pulley com corda","3 × 10–12","🪢"],["Tríceps testa na polia com corda","3 × 10–12","🪢"]]},
+C:{title:"Pernas, panturrilhas e core",goal:"Prioridade para panturrilhas e core sem exercícios no colchão",items:[
+["Cadeira extensora","3 × 10–12","🦵"],["Agachamento Hack","3 × 8–12","🦵"],["Leg press horizontal + panturrilha no leg press","3 × 10–12","🦵"],["Cadeira flexora","3 × 10–12","🦵"],["Panturrilha sentada","3 × 12–15","🦶"],["Abdominal Crunch na máquina","2–3 × 12–15","🔩"],["Pallof Press na polia","2 × 10–12 por lado","🪢"]]}
+};
+const KEY="academia_diario_v1";let data=JSON.parse(localStorage.getItem(KEY)||'{"current":{},"history":[]}');let active="A";
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function render(){const s=sheets[active];document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===active));document.getElementById("sheet").innerHTML=`<h2>Ficha ${active} — ${s.title}</h2><p class="sub">${s.goal}</p>`+s.items.map((it,i)=>{let id=active+"-"+i, val=data.current[id]??"";return `<article class="exercise"><div class="art" aria-hidden="true">${it[2]}</div><div><div class="name">${i+1}. ${it[0]}</div><div class="sets">${it[1]}</div><label class="weightrow"><input inputmode="decimal" type="number" min="0" step="0.5" placeholder="Ex.: 25" data-id="${id}" value="${val}"><span>kg · peso atual</span></label></div></article>`}).join("");document.querySelectorAll("[data-id]").forEach(inp=>inp.addEventListener("input",e=>{data.current[e.target.dataset.id]=e.target.value;persist()}));renderHistory()}
+function renderHistory(){let el=document.getElementById("history"),arr=data.history.slice().reverse().slice(0,12);if(!arr.length){el.textContent="Nenhum peso salvo ainda.";return}el.innerHTML=arr.map(r=>`<div class="history-item"><strong>${r.date}</strong><br>${r.entries.map(e=>`${e.name}: ${e.weight} kg`).join(" · ")}</div>`).join("")}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.tab;render()}));
+document.getElementById("save").addEventListener("click",()=>{let entries=sheets[active].items.map((it,i)=>({name:it[0],weight:data.current[active+"-"+i]})).filter(x=>x.weight!==undefined&&x.weight!=="");if(!entries.length){alert("Preencha pelo menos um peso antes de salvar.");return}data.history.push({date:new Date().toLocaleString("pt-BR"),sheet:active,entries});persist();renderHistory();alert("Pesos salvos no histórico!")});
+document.getElementById("export").addEventListener("click",()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="academia-historico.json";a.click();URL.revokeObjectURL(a.href)});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d.current||!Array.isArray(d.history))throw Error();data=d;persist();render();alert("Backup importado com sucesso.")}catch{alert("Não foi possível importar este arquivo.")}e.target.value=""});
+render();
+</script></body></html>
